@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Challenge - Participant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Registration Screen */
+        .registration-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .registration-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .registration-card h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .registration-card p {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .note {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        /* Playing Screen */
+        .playing-screen {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h2 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title-section h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .title-section p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.3em;
+        }
+
+        /* Answer Buttons */
+        .answer-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        @media (max-width: 768px) {
+            .answer-buttons {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .answer-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .answer-btn:not(:disabled):hover {
+            transform: scale(1.1);
+        }
+
+        .answer-btn:not(:disabled):active {
+            transform: scale(0.95);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .answer-btn.selected {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 8px white;
+        }
+
+        .red-btn {
+            background: #ef4444;
+        }
+
+        .red-btn:not(:disabled):hover {
+            background: #dc2626;
+        }
+
+        .yellow-btn {
+            background: #fbbf24;
+        }
+
+        .yellow-btn:not(:disabled):hover {
+            background: #f59e0b;
+        }
+
+        .green-btn {
+            background: #10b981;
+        }
+
+        .green-btn:not(:disabled):hover {
+            background: #059669;
+        }
+
+        .instructions {
+            margin-top: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .instructions p {
+            margin: 5px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Registration Screen -->
+    <div id="registrationScreen" class="registration-screen">
+        <div class="registration-card">
+            <h1>🎮 Trivia Challenge</h1>
+            <p>Register to join the game</p>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="participantName">Your Name</label>
+                    <input 
+                        type="text" 
+                        id="participantName" 
+                        placeholder="Enter your name"
+                        maxlength="50"
+                        required
+                    />
+                </div>
+
+                <button type="submit" class="btn-primary">Join Game</button>
+            </form>
+
+            <p class="note">You can only register once per device</p>
+        </div>
+    </div>
+
+    <!-- Playing Screen -->
+    <div id="playingScreen" class="playing-screen hidden">
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h2 id="welcomeText">Welcome!</h2>
+                    <p id="questionNumber">Question 1 of 20</p>
+                </div>
+                <div id="statusBadge" class="status-badge">Waiting...</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="title-section">
+                <h1 id="mainTitle">Select Your Answer</h1>
+                <p id="subtitle">Choose Red, Yellow, or Green</p>
+            </div>
+
+            <div class="answer-buttons">
+                <button class="answer-btn red-btn" onclick="selectAnswer('red')" id="redBtn">
+                    R
+                </button>
+                <button class="answer-btn yellow-btn" onclick="selectAnswer('yellow')" id="yellowBtn">
+                    Y
+                </button>
+                <button class="answer-btn green-btn" onclick="selectAnswer('green')" id="greenBtn">
+                    G
+                </button>
+            </div>
+
+            <div id="instructions" class="instructions">
+                <p>Watch the main screen for the question</p>
+                <p>Tap your answer before time runs out</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let participantId = null;
+        let participantName = '';
+        let currentQuestion = 0;
+        let hasAnswered = false;
+        let selectedAnswer = null;
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', async () => {
+            await checkExistingParticipant();
+        });
+
+        // Check if participant already registered
+        async function checkExistingParticipant() {
+            try {
+                const result = await window.storage.get('participant_id');
+                if (result && result.value) {
+                    const participantData = JSON.parse(result.value);
+                    participantId = participantData.id;
+                    participantName = participantData.name;
+                    showPlayingScreen();
+                }
+            } catch (error) {
+                // No existing participant, stay on registration
+                console.log('No existing registration found');
+            }
+        }
+
+        // Generate unique participant ID
+        function generateParticipantId() {
+            return `participant_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        }
+
+        // Handle registration form submission
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleRegister();
+        });
+
+        // Register participant
+        async function handleRegister() {
+            const nameInput = document.getElementById('participantName');
+            const name = nameInput.value.trim();
+            const errorDiv = document.getElementById('errorMessage');
+
+            errorDiv.classList.add('hidden');
+
+            if (!name) {
+                showError('Please enter your name');
+                return;
+            }
+
+            if (name.length < 2) {
+                showError('Name must be at least 2 characters');
+                return;
+            }
+
+            try {
+                // Check if already registered
+                try {
+                    const existingResult = await window.storage.get('participant_id');
+                    if (existingResult) {
+                        showError('You have already registered on this device');
+                        return;
+                    }
+                } catch (error) {
+                    // No existing registration, continue
+                }
+
+                const newId = generateParticipantId();
+                const participantData = {
+                    id: newId,
+                    name: name,
+                    registeredAt: new Date().toISOString()
+                };
+
+                // Store participant data locally
+                try {
+                    await window.storage.set('participant_id', JSON.stringify(participantData));
+                } catch (error) {
+                    console.error('Error storing local participant data:', error);
+                }
+
+                // Register in shared participants list
+                try {
+                    let participants = [];
+                    try {
+                        const participantsResult = await window.storage.get('participants', true);
+                        if (participantsResult && participantsResult.value) {
+                            participants = JSON.parse(participantsResult.value);
+                        }
+                    } catch (error) {
+                        participants = [];
+                    }
+                    
+                    participants.push(participantData);
+                    await window.storage.set('participants', JSON.stringify(participants), true);
+                } catch (error) {
+                    console.error('Error updating participants list:', error);
+                }
+
+                participantId = newId;
+                participantName = name;
+                showPlayingScreen();
+
+            } catch (error) {
+                showError(`Registration failed: ${error.message}`);
+                console.error('Registration error:', error);
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        // Show playing screen
+        function showPlayingScreen() {
+            document.getElementById('registrationScreen').classList.add('hidden');
+            document.getElementById('playingScreen').classList.remove('hidden');
+            document.getElementById('welcomeText').textContent = `Welcome, ${participantName}!`;
+            updateQuestionDisplay();
+        }
+
+        // Update question display
+        function updateQuestionDisplay() {
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of 20`;
+        }
+
+        // Handle answer selection
+        async function selectAnswer(color) {
+            if (hasAnswered) {
+                return;
+            }
+
+            selectedAnswer = color;
+            hasAnswered = true;
+
+            // Update UI
+            document.getElementById('redBtn').disabled = true;
+            document.getElementById('yellowBtn').disabled = true;
+            document.getElementById('greenBtn').disabled = true;
+
+            const selectedBtn = document.getElementById(`${color}Btn`);
+            selectedBtn.classList.add('selected');
+
+            document.getElementById('mainTitle').textContent = 'Answer Submitted!';
+            document.getElementById('subtitle').textContent = `You selected ${color.toUpperCase()}`;
+            document.getElementById('statusBadge').textContent = '✓ Answered';
+            document.getElementById('instructions').classList.add('hidden');
+
+            // Store answer
+            try {
+                const answerData = {
+                    participantId,
+                    participantName,
+                    question: currentQuestion,
+                    answer: color,
+                    timestamp: new Date().toISOString()
+                };
+
+                const answerKey = `answer_${participantId}_q${currentQuestion}`;
+                await window.storage.set(answerKey, JSON.stringify(answerData), true);
+            } catch (error) {
+                console.error('Error saving answer:', error);
+            }
+        }
+
+        // Function to move to next question (to be called manually or by host)
+        function nextQuestion() {
+            if (currentQuestion < 19) {
+                currentQuestion++;
+                hasAnswered = false;
+                selectedAnswer = null;
+
+                // Reset UI
+                document.getElementById('redBtn').disabled = false;
+                document.getElementById('yellowBtn').disabled = false;
+                document.getElementById('greenBtn').disabled = false;
+                document.getElementById('redBtn').classList.remove('selected');
+                document.getElementById('yellowBtn').classList.remove('selected');
+                document.getElementById('greenBtn').classList.remove('selected');
+
+                document.getElementById('mainTitle').textContent = 'Select Your Answer';
+                document.getElementById('subtitle').textContent = 'Choose Red, Yellow, or Green';
+                document.getElementById('statusBadge').textContent = 'Waiting...';
+                document.getElementById('instructions').classList.remove('hidden');
+
+                updateQuestionDisplay();
+            }
+        }
+
+        // Expose nextQuestion globally for testing
+        window.nextQuestion = nextQuestion;
+    </script>
+</body>
+</html>
